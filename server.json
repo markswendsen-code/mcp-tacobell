@@ -1,0 +1,16 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schema/server.json",
+  "schemaVersion": "2025-12-11",
+  "id": "io.github.markswendsen-code/tacobell",
+  "name": "Strider Taco Bell MCP",
+  "description": "MCP server for Taco Bell mobile ordering — browse the menu, customize items, find nearby locations, manage a cart, place orders, check rewards, and view order history.",
+  "author": "Strider Labs <hello@striderlabs.ai>",
+  "homepage": "https://striderlabs.ai",
+  "transports": [
+    {
+      "type": "stdio",
+      "command": "node",
+      "args": ["dist/index.js"]
+    }
+  ]
+}
