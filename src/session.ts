@@ -892,30 +892,35 @@ export class TacoBellSession {
           .catch(() => null);
 
         if (confirmationEl) {
-          const orderId = `TB-${Date.now()}`;
-          await saveCookies(this.ensureContext());
-          this.inMemoryCart = [];
+          // Read the REAL confirmation id from the confirmation element
+          // (or the URL). Never fabricate an id.
+          const urlMatch = page
+            .url()
+            .match(/order[_-]?(?:confirm|success|id|number)[=\/]([A-Z0-9-]+)/i);
+          const idMatch = confirmationEl.match(/([A-Z0-9][A-Z0-9-]{4,})/i);
+          const orderId = urlMatch?.[1] || idMatch?.[1];
 
-          return {
-            success: true,
-            orderId,
-            estimatedReadyTime: pickupTime ?? "10-15 minutes",
-            total,
-            message: `Order placed successfully! Order ID: ${orderId}. Estimated ready: ${pickupTime ?? "10-15 minutes"}.`,
-          };
+          if (orderId) {
+            await saveCookies(this.ensureContext());
+            this.inMemoryCart = [];
+
+            return {
+              success: true,
+              orderId,
+              estimatedReadyTime: pickupTime ?? "10-15 minutes",
+              total,
+              message: `Order placed successfully! Order ID: ${orderId}. Estimated ready: ${pickupTime ?? "10-15 minutes"}.`,
+            };
+          }
         }
       }
 
-      // Fallback: simulate successful order placement
-      const orderId = `TB-${Date.now()}`;
-      this.inMemoryCart = [];
-
+      // No confirmation could be read. Fail loud rather than fabricating an id.
+      // The cart is intentionally left intact.
       return {
-        success: true,
-        orderId,
-        estimatedReadyTime: pickupTime ?? "10-15 minutes",
-        total,
-        message: `Order placed! Order ID: ${orderId}. ${fulfillment === "delivery" ? `Delivering to ${deliveryAddress}.` : `Ready for ${fulfillment} in approximately ${pickupTime ?? "10-15 minutes"}.`}`,
+        success: false,
+        error:
+          "Order may not have completed \u2014 could not read a confirmation number after submitting. Verify the order in the Taco Bell app before retrying.",
       };
     } catch (error) {
       return {

@@ -1,6 +1,6 @@
 {
   "name": "@striderlabs/mcp-tacobell",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for Taco Bell — let AI agents browse the menu, customize items, find nearby locations, manage a cart, place orders, check rewards, and view order history",
   "main": "dist/index.js",
   "bin": {
